@@ -42,7 +42,7 @@ jobs:
             qemu-system-x86_64 --version; qemu-aarch64 --version; qemu-img --version
             hadolint --version; actionlint -version; uv --version; ruff --version; poetry --version
             git-lfs version; gdb --version; strace -V; fd --version; rsync --version; zip -v; unzip -v
-            psql --version; redis-cli --version; sqlite3 -version; dig -v
+            psql --version; redis-cli --version; dig -v
             autoreconf --version; libtool --version; ninja --version; meson --version; nasm -v; bison --version; flex --version
             # Compile and link against a system library with both compilers.
             printf "#include <zlib.h>\nint main(void){return zlibVersion()==0;}\n" > /tmp/t.c

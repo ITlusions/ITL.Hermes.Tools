@@ -38,7 +38,7 @@ RUN apt-get update \
         qemu-system-x86 qemu-user qemu-utils \
         git-lfs gdb strace ltrace file xxd patch vim-tiny nano \
         wget zip unzip rsync fd-find tree htop lsof \
-        bind9-dnsutils netcat-openbsd socat postgresql-client redis-tools sqlite3 \
+        bind9-dnsutils netcat-openbsd socat postgresql-client redis-tools \
         build-essential autoconf automake libtool ninja-build meson clang lld nasm bison flex \
         gawk bc libssl-dev zlib1g-dev libffi-dev libelf-dev \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd \

@@ -17,7 +17,7 @@ git.itlusions.com/itlusions/hermes-tools:<hermes version>
 | Daily work | jq, yq, shellcheck |
 | Development | uv, ruff, poetry, hadolint, actionlint, gdb, strace, ltrace, git-lfs |
 | Files and network | wget, zip, rsync, fd, tree, htop, lsof, dig, nc, socat |
-| Database clients | psql, redis-cli, sqlite3 |
+| Database clients | psql, redis-cli |
 | Building C and C++ | gcc, g++, clang, lld, make, cmake, ninja, meson, autotools, nasm, bison, flex, headers for OpenSSL, zlib, libffi and libelf |
 | Emulation | qemu-system-x86_64, qemu-img, qemu-user for other architectures |
 
