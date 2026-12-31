@@ -28,8 +28,10 @@ COPY --from=cosign /ko-app/cosign /usr/local/bin/cosign
 COPY --from=yq /usr/bin/yq /usr/local/bin/yq
 
 # The base image runs as root and drops privileges itself, so no USER change is needed.
+# qemu runs in software emulation (TCG) unless the container gets /dev/kvm.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends jq shellcheck python3-venv \
+        qemu-system-x86 qemu-user qemu-utils \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /tmp/requirements.txt

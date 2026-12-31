@@ -39,6 +39,10 @@ jobs:
             kubectl version --client; helm version --short; kubeconform -v; kubescape version
             crane version; cosign version; yq --version; jq --version
             shellcheck --version; semgrep --version
+            qemu-system-x86_64 --version; qemu-aarch64 --version; qemu-img --version
+            # Boots firmware only, to show that emulation works without /dev/kvm.
+            timeout 20 qemu-system-x86_64 -accel tcg -m 128 -display none -serial none -monitor none -nic none &
+            sleep 10; kill %1
           '
 
       - name: Log in to the Forgejo registry
