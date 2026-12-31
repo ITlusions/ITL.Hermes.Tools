@@ -39,7 +39,7 @@ jobs:
             kubectl version --client; helm version --short; kubeconform -v; kubescape version
             crane version; cosign version; yq --version; jq --version
             shellcheck --version; semgrep --version
-            qemu-system-x86_64 --version; qemu-aarch64 --version; qemu-img --version
+            qemu-system-x86_64 --version; qemu-aarch64 --version; qemu-img --version; ffmpeg -version
             hadolint --version; actionlint -version; uv --version; ruff --version; poetry --version
             git-lfs version; gdb --version; strace -V; fd --version; rsync --version; zip -v; unzip -v
             psql --version; redis-cli --version; dig -v
