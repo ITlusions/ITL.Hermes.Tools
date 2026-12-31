@@ -39,6 +39,8 @@ RUN apt-get update \
         git-lfs gdb strace ltrace file xxd patch vim-tiny nano \
         wget zip unzip rsync fd-find tree htop lsof \
         bind9-dnsutils netcat-openbsd socat postgresql-client redis-tools sqlite3 \
+        build-essential autoconf automake libtool ninja-build meson clang lld nasm bison flex \
+        gawk bc libssl-dev zlib1g-dev libffi-dev libelf-dev \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
 
