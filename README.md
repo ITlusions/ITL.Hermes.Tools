@@ -4,7 +4,7 @@ Container image with [Hermes Agent](https://github.com/NousResearch/hermes-agent
 use for development and security work.
 
 ```
-ghcr.io/itlusions/hermes-tools:<hermes version>
+git.itlusions.com/itlusions/hermes-tools:<hermes version>
 ```
 
 ## Contents

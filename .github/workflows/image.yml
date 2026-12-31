@@ -19,9 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
+      id-token: write # GitHub OIDC token for the Forgejo registry
     env:
-      IMAGE: ghcr.io/itlusions/hermes-tools
+      IMAGE: git.itlusions.com/itlusions/hermes-tools
     steps:
       - uses: actions/checkout@v4
 
@@ -41,10 +41,15 @@ jobs:
             shellcheck --version; semgrep --version
           '
 
+      - name: Log in to the Forgejo registry
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        uses: ITlusions/ITL.Github/actions/forgejo-oidc-login@v0.2.45
+        with:
+          audience: ${{ vars.FORGEJO_OIDC_AUDIENCE }}
+
       - name: Push
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           revision=$(git rev-parse --short HEAD)
           docker tag "$IMAGE:$BASE_TAG" "$IMAGE:$BASE_TAG-$revision"
           docker push "$IMAGE:$BASE_TAG"
