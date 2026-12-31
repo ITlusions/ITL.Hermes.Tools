@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Amsterdam",
+  "baseBranches": ["develop"],
+  "minimumReleaseAge": "14 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Patch, minor and digest updates merge themselves once the build passes",
+      "matchUpdateTypes": ["patch", "minor", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Majors need a human",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "description": "kubectl stays within one minor of the cluster (1.37)",
+      "matchPackageNames": ["registry.k8s.io/kubectl"],
+      "allowedVersions": "<1.39"
+    }
+  ]
+}
