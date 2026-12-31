@@ -2,10 +2,10 @@ name: Image
 
 on:
   pull_request:
-    paths: ["Dockerfile", "requirements.txt", ".github/workflows/image.yml"]
+    paths: ["Dockerfile", "requirements.txt", "requirements-dev.txt", ".github/workflows/image.yml"]
   push:
     branches: [develop]
-    paths: ["Dockerfile", "requirements.txt", ".github/workflows/image.yml"]
+    paths: ["Dockerfile", "requirements.txt", "requirements-dev.txt", ".github/workflows/image.yml"]
   schedule:
     # Monday 05:00 UTC, to pick up Debian security updates when no version changed.
     - cron: "0 5 * * 1"
@@ -40,6 +40,9 @@ jobs:
             crane version; cosign version; yq --version; jq --version
             shellcheck --version; semgrep --version
             qemu-system-x86_64 --version; qemu-aarch64 --version; qemu-img --version
+            hadolint --version; actionlint -version; uv --version; ruff --version; poetry --version
+            git-lfs version; gdb --version; strace -V; fd --version; rsync --version; zip -v; unzip -v
+            psql --version; redis-cli --version; sqlite3 -version; dig -v
             # Boots firmware only, to show that emulation works without /dev/kvm.
             timeout 20 qemu-system-x86_64 -accel tcg -m 128 -display none -serial none -monitor none -nic none &
             sleep 10; kill %1

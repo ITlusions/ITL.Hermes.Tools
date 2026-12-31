@@ -15,12 +15,15 @@ git.itlusions.com/itlusions/hermes-tools:<hermes version>
 | Kubernetes | kubectl, helm, kubeconform, kubescape |
 | Supply chain | crane, cosign |
 | Daily work | jq, yq, shellcheck |
+| Development | uv, ruff, poetry, hadolint, actionlint, gdb, strace, ltrace, git-lfs |
+| Files and network | wget, zip, rsync, fd, tree, htop, lsof, dig, nc, socat |
+| Database clients | psql, redis-cli, sqlite3 |
 | Emulation | qemu-system-x86_64, qemu-img, qemu-user for other architectures |
 
 Without `/dev/kvm` QEMU uses software emulation, which is much slower than a real virtual machine.
 It is not a security boundary: do not run untrusted code in it next to secrets.
 
-Versions are in the [Dockerfile](Dockerfile) and [requirements.txt](requirements.txt), pinned by
+Versions are in the [Dockerfile](Dockerfile) and the two requirements files, pinned by
 digest where the source is an image.
 
 ## Build and publish
