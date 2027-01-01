@@ -34,6 +34,9 @@ ARG GH_SHA256=09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
 ADD --checksum=sha256:${GH_SHA256} https://github.com/cli/cli/releases/download/${GH_VERSION}/gh_${GH_VERSION#v}_linux_amd64.tar.gz /tmp/gh.tar.gz
 RUN tar -xzf /tmp/gh.tar.gz -C /usr/local/bin --strip-components=2 --no-same-owner --wildcards '*/bin/gh' \
     && rm /tmp/gh.tar.gz
+# git uses the gh sign-in for github.com. The empty entry drops helpers configured before it.
+RUN git config --system --add credential.https://github.com.helper '' \
+    && git config --system --add credential.https://github.com.helper '!/usr/local/bin/gh auth git-credential'
 
 # The base image runs as root and drops privileges itself, so no USER change is needed.
 RUN apt-get update \
