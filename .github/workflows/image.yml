@@ -44,6 +44,12 @@ jobs:
             git-lfs version; gdb --version; strace -V; fd --version; rsync --version; zip -v; unzip -v
             psql --version; redis-cli --version; dig -v
             autoreconf --version; libtoolize --version; ninja --version; meson --version; nasm -v; bison --version; flex --version
+            # Bot Desktop: the click driver runs and a screen starts.
+            cua-driver --version
+            export HERMES_HOME=/tmp/hermes
+            hermes computer-use screen start
+            hermes computer-use screen status | grep -q "running on DISPLAY"
+            hermes computer-use screen stop
             # Compile and link against a system library with both compilers.
             printf "#include <zlib.h>\nint main(void){return zlibVersion()==0;}\n" > /tmp/t.c
             gcc /tmp/t.c -o /tmp/g -lz && clang -fuse-ld=lld /tmp/t.c -o /tmp/c -lz

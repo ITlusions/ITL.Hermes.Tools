@@ -55,6 +55,26 @@ RUN apt-get update \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
 
+# Bot Desktop: a virtual Xfce screen per profile (`hermes computer-use screen`). The package list is the one
+# Hermes checks for, plus at-spi2-core so computer_use can read on-screen elements. The pod runs unprivileged,
+# so none of this can be installed at runtime.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tigervnc-standalone-server xfce4-panel xfwm4 xfdesktop4 \
+        xfce4-settings xfce4-terminal dbus-x11 x11-xserver-utils x11-utils x11-xkb-utils xauth fonts-dejavu-core \
+        at-spi2-core \
+    && rm -rf /var/lib/apt/lists/*
+
+# cua-driver clicks and types on that screen. Hermes pins its version and checksum in pm/lock.json, so it
+# follows the Hermes base image. Hermes would install it under HERMES_HOME, which is a volume at runtime, so it
+# goes into its own directory and HERMES_CUA_DRIVER_CMD points Hermes at it.
+RUN cd /opt/hermes \
+    && HERMES_HOME=/opt/cua-driver python3 -c 'from pathlib import Path; from pm import ensure, installed_package; \
+ensure("cua-driver", explicit=True); \
+Path("/usr/local/bin/cua-driver").symlink_to(installed_package("cua-driver").binary)' \
+    && chmod -R a+rX /opt/cua-driver \
+    && cua-driver --version
+ENV HERMES_CUA_DRIVER_CMD=/usr/local/bin/cua-driver
+
 COPY requirements-dev.txt /tmp/requirements-dev.txt
 RUN python3 -m venv /opt/devtools \
     && /opt/devtools/bin/pip install --no-cache-dir -r /tmp/requirements-dev.txt \
