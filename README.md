@@ -20,6 +20,10 @@ git.itlusions.com/itlusions/hermes-tools:<hermes version>
 | Database clients | psql, redis-cli |
 | Building C and C++ | gcc, g++, clang, lld, make, cmake, ninja, meson, autotools, nasm, bison, flex, headers for OpenSSL, zlib, libffi and libelf |
 | Emulation | qemu-system-x86_64, qemu-img, qemu-user for other architectures |
+| Desktop | A virtual Xfce screen per profile (TigerVNC) and cua-driver, for computer use |
+
+Start a screen with `hermes computer-use screen start`, or set `bot_desktop.auto_start: true`. Hermes wants
+at least 1536 MB of free memory before it starts one.
 
 Without `/dev/kvm` QEMU uses software emulation, which is much slower than a real virtual machine.
 It is not a security boundary: do not run untrusted code in it next to secrets.
