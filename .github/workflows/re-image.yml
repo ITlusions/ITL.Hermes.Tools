@@ -1,0 +1,74 @@
+name: Reverse engineering image
+
+on:
+  pull_request:
+    paths: ["re/**", ".github/workflows/re-image.yml"]
+  push:
+    branches: [develop]
+    paths: ["re/**", ".github/workflows/re-image.yml"]
+  schedule:
+    # Monday 05:30 UTC, to pick up Debian security updates when no version changed.
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # GitHub OIDC token for the Forgejo registry
+    env:
+      IMAGE: git.itlusions.com/itlusions/hermes-tools-re
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          ghidra=$(sed -nE 's#^ARG GHIDRA_VERSION=(.+)$#\1#p' re/Dockerfile)
+          test -n "$ghidra"
+          echo "TAG=ghidra-$ghidra" >> "$GITHUB_ENV"
+          docker build --pull --no-cache -t "$IMAGE:ghidra-$ghidra" re
+
+      - name: Check that every tool starts
+        run: |
+          # The same restrictions as a Hermes sandbox: few capabilities and a noexec /tmp.
+          docker run --rm --cap-drop ALL --cap-add DAC_OVERRIDE --cap-add CHOWN --cap-add FOWNER \
+            --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,size=512m -e HOME=/root \
+            --entrypoint bash "$IMAGE:$TAG" -euo pipefail -c '
+            cd /tmp
+            printf "#include <string.h>\nint check(const char*s){return strcmp(s,\"open-sesame\")==0;}\nint main(int c,char**v){return c>1&&check(v[1]);}\n" > a.c
+            gcc -O0 -o /root/a a.c
+            cp /root/a a
+            r2 -q -e scr.color=0 -c "aaa; pdf @ sym.check" a | grep open-sesame
+            analyzeHeadless /tmp project -import a -deleteProject 2>&1 | grep "Import succeeded"
+            capa -q -b vivisect a | grep linux
+            floss -q --only static -- a | grep open-sesame
+            jadx --version; apktool --version; GoReSym -h 2>&1 | grep -i usage
+            gef -batch -ex "gef version" /root/a; gdbserver --version
+            gdb -batch -ex run /root/a; strace -e trace=execve /root/a; ltrace -V
+            re-python -c "import pwn, lief, pefile, r2pipe, yara, pyghidra"
+            frida --version; vol -h > /dev/null; ROPgadget --binary a | tail -n 1; pwn checksec a
+            olevba -h > /dev/null; oleid -h > /dev/null; rtfobj -h > /dev/null
+            binwalk a; yara --version; upx --version; checksec --file=a; patchelf --print-interpreter a; ssdeep a
+            mksquashfs a.c a.sq -quiet -no-progress; unsquashfs -l a.sq; 7z > /dev/null; cabextract --version
+            innoextract --version; msiinfo --help > /dev/null; dtc --version; exiftool -ver
+            osslsigncode --version; wasm2wat --version
+          '
+
+      - name: Log in to the Forgejo registry
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        uses: ITlusions/ITL.Github/actions/forgejo-oidc-login@v0.2.45
+        with:
+          audience: ${{ vars.FORGEJO_OIDC_AUDIENCE }}
+
+      - name: Push
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        run: |
+          revision=$(git rev-parse --short HEAD)
+          docker tag "$IMAGE:$TAG" "$IMAGE:$TAG-$revision"
+          docker push "$IMAGE:$TAG"
+          docker push "$IMAGE:$TAG-$revision"
+          docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"
