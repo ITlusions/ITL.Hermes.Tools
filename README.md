@@ -14,7 +14,7 @@ git.itlusions.com/itlusions/hermes-tools:<hermes version>
 | Security | trivy, grype, syft, gitleaks, semgrep |
 | Kubernetes | kubectl, helm, kubeconform, kubescape |
 | Supply chain | crane, cosign |
-| Daily work | jq, yq, shellcheck |
+| Daily work | gh, jq, yq, shellcheck |
 | Development | uv, ruff, poetry, hadolint, actionlint, gdb, strace, ltrace, git-lfs |
 | Files and network | wget, zip, rsync, fd, tree, htop, lsof, dig, nc, socat |
 | Database clients | psql, redis-cli |
