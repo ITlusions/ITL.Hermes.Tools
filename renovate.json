@@ -6,6 +6,23 @@
   "minimumReleaseAge": "14 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "platformAutomerge": false,
+  "customManagers": [
+    {
+      "description": "Release downloads with their checksum",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": ["# renovate: depName=(?<depName>\\S+)\\nARG \\w+_VERSION=(?<currentValue>\\S+)\\nARG \\w+_SHA256=(?<currentDigest>[a-f0-9]{64})"],
+      "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "description": "Downloads whose checksum is updated by hand",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": ["# renovate-by-hand: depName=(?<depName>\\S+) extractVersion=(?<extractVersion>\\S+)\\nARG \\w+_VERSION=(?<currentValue>\\S+)"],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "loose"
+    }
+  ],
   "packageRules": [
     {
       "description": "Patch, minor and digest updates merge themselves once the build passes",
@@ -21,6 +38,11 @@
       "description": "kubectl stays within one minor of the cluster (1.37)",
       "matchPackageNames": ["registry.k8s.io/kubectl"],
       "allowedVersions": "<1.39"
+    },
+    {
+      "description": "The checksum has to be added by hand",
+      "matchPackageNames": ["NationalSecurityAgency/ghidra", "hugsy/gef"],
+      "automerge": false
     }
   ]
 }

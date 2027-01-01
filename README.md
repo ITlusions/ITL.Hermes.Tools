@@ -27,6 +27,36 @@ It is not a security boundary: do not run untrusted code in it next to secrets.
 Versions are in the [Dockerfile](Dockerfile) and the two requirements files, pinned by
 digest where the source is an image.
 
+## Reverse engineering image
+
+A second, separate image holds the reverse engineering tools. It contains no Hermes Agent: a profile runs
+its terminal commands in it, and Hermes itself stays in its own image.
+
+```
+git.itlusions.com/itlusions/hermes-tools-re:ghidra-<Ghidra version>
+```
+
+| Area | Tools |
+|---|---|
+| Decompilers | Ghidra (`analyzeHeadless`, or `pyghidra` in `re-python`), radare2, jadx, apktool |
+| Binaries | binwalk, yara, capa, floss, GoReSym, checksec, patchelf, upx, ssdeep, exiftool, osslsigncode, wabt |
+| Debugging | gdb with GEF (`gef`), gdb-multiarch, gdbserver, strace, ltrace, frida, pwntools, ROPgadget |
+| Documents and memory dumps | olevba, oleid, rtfobj, volatility3 (`vol`) |
+| Unpacking | 7z, cabextract, innoextract, msitools, squashfs-tools, cpio, dtc |
+
+Give a profile this image with the `docker` terminal backend, which needs a Docker daemon:
+
+```sh
+hermes -p <profile> config set terminal.backend docker
+hermes -p <profile> config set terminal.docker_image git.itlusions.com/itlusions/hermes-tools-re:<tag>
+```
+
+Ghidra and GEF need a hand at an update: Renovate opens the pull request, and someone adds the new checksum
+(and for Ghidra the build date) from the release page.
+
+A sandbox is not a virtual machine. Look at malware with static tools only, and run a sample only in a
+separate, disposable virtual machine without network access or credentials.
+
 ## Build and publish
 
 A push to `develop` builds the image, checks that every tool starts and publishes it. A weekly run
@@ -34,6 +64,7 @@ rebuilds it to pick up Debian security updates.
 
 ```sh
 docker build -t hermes-tools:local .
+docker build -t hermes-tools-re:local re
 ```
 
 ## Updates
