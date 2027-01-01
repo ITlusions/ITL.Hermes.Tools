@@ -38,7 +38,7 @@ jobs:
             trivy --version; grype version; syft version; gitleaks version
             kubectl version --client; helm version --short; kubeconform -v; kubescape version
             crane version; cosign version; yq --version; jq --version
-            shellcheck --version; semgrep --version
+            shellcheck --version; semgrep --version; gh --version
           '
 
       - name: Log in to the Forgejo registry

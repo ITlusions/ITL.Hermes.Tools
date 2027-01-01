@@ -14,7 +14,7 @@ git.itlusions.com/itlusions/hermes-tools:<hermes version>
 | Security | trivy, grype, syft, gitleaks, semgrep |
 | Kubernetes | kubectl, helm, kubeconform, kubescape |
 | Supply chain | crane, cosign |
-| Daily work | jq, yq, shellcheck |
+| Daily work | gh, jq, yq, shellcheck |
 
 Versions are in the [Dockerfile](Dockerfile) and [requirements.txt](requirements.txt), pinned by
 digest where the source is an image.

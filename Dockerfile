@@ -27,6 +27,14 @@ COPY --from=crane /ko-app/crane /usr/local/bin/crane
 COPY --from=cosign /ko-app/cosign /usr/local/bin/cosign
 COPY --from=yq /usr/bin/yq /usr/local/bin/yq
 
+# GitHub CLI from its release, checked against the SHA-256.
+# renovate: depName=cli/cli
+ARG GH_VERSION=v2.108.0
+ARG GH_SHA256=09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
+ADD --checksum=sha256:${GH_SHA256} https://github.com/cli/cli/releases/download/${GH_VERSION}/gh_${GH_VERSION#v}_linux_amd64.tar.gz /tmp/gh.tar.gz
+RUN tar -xzf /tmp/gh.tar.gz -C /usr/local/bin --strip-components=2 --no-same-owner --wildcards '*/bin/gh' \
+    && rm /tmp/gh.tar.gz
+
 # The base image runs as root and drops privileges itself, so no USER change is needed.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends jq shellcheck python3-venv \
