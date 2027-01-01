@@ -51,7 +51,7 @@ FROM debian:trixie-20261020-slim@sha256:62bd423aeee912639ca8ee681c2b762cb3e25137
 RUN --mount=type=bind,from=re-files,source=/files,target=/mnt/re-files \
     apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates openjdk-25-jdk-headless \
-        python3 python3-venv python3-dev gcc libc6-dev binutils file xxd unzip \
+        python3 python3-venv python3-dev gcc g++ libc6-dev binutils file xxd unzip \
         gdb gdb-multiarch gdbserver strace ltrace \
         binwalk yara upx-ucl checksec patchelf ssdeep \
         squashfs-tools 7zip cabextract cpio innoextract msitools device-tree-compiler \
