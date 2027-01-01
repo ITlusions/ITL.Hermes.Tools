@@ -12,6 +12,8 @@ FROM quay.io/kubescape/kubescape-cli:v4.0.23@sha256:48bf3e3c7e85062550ee15ef07b1
 FROM gcr.io/go-containerregistry/crane:v0.22.1@sha256:1f968817b95790bed063f71175aa6b8ff879fa17064020415f3e18bb6e6a36e1 AS crane
 FROM ghcr.io/sigstore/cosign/cosign:v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769 AS cosign
 FROM mikefarah/yq:4.55.1@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47d70259a613aa7694de6dc71b AS yq
+FROM hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d AS hadolint
+FROM rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 AS actionlint
 
 FROM docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312
 
@@ -26,6 +28,8 @@ COPY --from=kubescape /usr/bin/kubescape /usr/local/bin/kubescape
 COPY --from=crane /ko-app/crane /usr/local/bin/crane
 COPY --from=cosign /ko-app/cosign /usr/local/bin/cosign
 COPY --from=yq /usr/bin/yq /usr/local/bin/yq
+COPY --from=hadolint /bin/hadolint /usr/local/bin/hadolint
+COPY --from=actionlint /usr/local/bin/actionlint /usr/local/bin/actionlint
 
 # GitHub CLI from its release, checked against the SHA-256.
 # renovate: depName=cli/cli
@@ -39,9 +43,23 @@ RUN git config --system --add credential.https://github.com.helper '' \
     && git config --system --add credential.https://github.com.helper '!/usr/local/bin/gh auth git-credential'
 
 # The base image runs as root and drops privileges itself, so no USER change is needed.
+# qemu runs in software emulation (TCG) unless the container gets /dev/kvm.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends jq shellcheck python3-venv \
+        qemu-system-x86 qemu-user qemu-utils \
+        git-lfs gdb strace ltrace file xxd patch vim-tiny nano \
+        wget zip unzip rsync fd-find tree htop lsof \
+        bind9-dnsutils netcat-openbsd socat postgresql-client redis-tools \
+        build-essential autoconf automake libtool ninja-build meson clang lld nasm bison flex \
+        gawk bc libssl-dev zlib1g-dev libffi-dev libelf-dev \
+    && ln -s /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-dev.txt /tmp/requirements-dev.txt
+RUN python3 -m venv /opt/devtools \
+    && /opt/devtools/bin/pip install --no-cache-dir -r /tmp/requirements-dev.txt \
+    && ln -s /opt/devtools/bin/uv /opt/devtools/bin/ruff /opt/devtools/bin/poetry /usr/local/bin/ \
+    && rm /tmp/requirements-dev.txt
 
 COPY requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /opt/semgrep \

@@ -2,10 +2,10 @@ name: Image
 
 on:
   pull_request:
-    paths: ["Dockerfile", "requirements.txt", ".github/workflows/image.yml"]
+    paths: ["Dockerfile", "requirements.txt", "requirements-dev.txt", ".github/workflows/image.yml"]
   push:
     branches: [develop]
-    paths: ["Dockerfile", "requirements.txt", ".github/workflows/image.yml"]
+    paths: ["Dockerfile", "requirements.txt", "requirements-dev.txt", ".github/workflows/image.yml"]
   schedule:
     # Monday 05:00 UTC, to pick up Debian security updates when no version changed.
     - cron: "0 5 * * 1"
@@ -39,6 +39,17 @@ jobs:
             kubectl version --client; helm version --short; kubeconform -v; kubescape version
             crane version; cosign version; yq --version; jq --version
             shellcheck --version; semgrep --version; gh --version
+            qemu-system-x86_64 --version; qemu-aarch64 --version; qemu-img --version; ffmpeg -version
+            hadolint --version; actionlint -version; uv --version; ruff --version; poetry --version
+            git-lfs version; gdb --version; strace -V; fd --version; rsync --version; zip -v; unzip -v
+            psql --version; redis-cli --version; dig -v
+            autoreconf --version; libtoolize --version; ninja --version; meson --version; nasm -v; bison --version; flex --version
+            # Compile and link against a system library with both compilers.
+            printf "#include <zlib.h>\nint main(void){return zlibVersion()==0;}\n" > /tmp/t.c
+            gcc /tmp/t.c -o /tmp/g -lz && clang -fuse-ld=lld /tmp/t.c -o /tmp/c -lz
+            # Boots firmware only, to show that emulation works without /dev/kvm.
+            timeout 20 qemu-system-x86_64 -accel tcg -m 128 -display none -serial none -monitor none -nic none &
+            sleep 10; kill %1
           '
 
       - name: Log in to the Forgejo registry
